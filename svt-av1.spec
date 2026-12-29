@@ -7,29 +7,28 @@
 #define snapshot 20220112
 
 Name:           svt-av1
-Version:        4.2.0
-Release:        %{?snapshot:0.%{snapshot}.}1
+Version:        4.3.1
+Release:        1
 Summary:        Scalable Video Technology for AV1 Encoder
 Group:          System/Libraries
 License:        BSD 3-clause
-URL:            https://gitlab.com/AOMediaCodec/SVT-AV1
-%if 0%{?snapshot:1}
-Source0:	https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/master/SVT-AV1-master.tar.bz2#/%{oname}-%{snapshot}.tar.bz2
-%else
-Source0:        https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v%{version}/%{oname}-v%{version}.tar.bz2
-%endif
+URL:            https://github.com/AOMediaCodec/SVT-AV1
+Source0:        https://github.com/AOMediaCodec/SVT-AV1/archive/refs/tags/v%{version}.tar.gz#/%{oname}-%{version}.tar.gz
 
 BuildSystem: cmake
 
-BuildOption(conf): -DUSE_CPUINFO=AUTO
 BuildOption(conf): -DREPRODUCIBLE_BUILDS=1
 BuildOption(conf): -DSVT_AV1_LTO=ON
+# Creates RunPGO; the default build does not run it or download video.
 BuildOption(conf): -DSVT_AV1_PGO=ON
 BuildOption(conf): -DCMAKE_BUILD_TYPE=Release
 
 BuildRequires:  cmake
 BuildRequires:  yasm
 BuildRequires:  help2man
+# Clang refuses to configure with SVT_AV1_PGO unless llvm-profdata exists.
+# The path provide is invisible to dnf builddep.
+BuildRequires:  llvm
 
 Requires:	%{libpackage} = %{EVRD}
 Obsoletes: gstreamer1.0-%{name}
@@ -64,7 +63,7 @@ BuildArch:  noarch
 This package contains the documentation for development of SVT-AV1.
 
 %prep
-%autosetup -p1 -n %{oname}-%{?snapshot:master}%{!?snapshot:v%{version}}
+%autosetup -p1 -n %{oname}-%{version}
 
 %install -a
 rm -f %{buildroot}%{_libdir}/*.{a,la}
